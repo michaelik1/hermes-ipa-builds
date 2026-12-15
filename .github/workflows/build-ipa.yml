@@ -1,8 +1,11 @@
 name: Build unsigned iPhone apps
 on:
-  push:
-    paths: ['.github/workflows/build-ipa.yml']
   workflow_dispatch:
+    inputs:
+      certificate:
+        description: "Public X.509 recipient certificate (base64 DER). Keep the private key locally."
+        required: true
+        type: string
 permissions: {}
 jobs:
   build:
@@ -12,11 +15,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-#          - {app: Hermex, repo: uzairansaruzi/hermex, sha: 992ef49c109cb713e70f2c078160b42a339fc952}
-#          - {app: Hermes, repo: vburojevic/hermes, sha: 367201139f7ae7a071ed0e7d6c45979724cea87f}
-#          - {app: ScarfGo, repo: awizemann/scarf, sha: 6fca9ebea81fb3c492d2d306ddee24671889794e}
+          - {app: Hermex, repo: uzairansaruzi/hermex, sha: 992ef49c109cb713e70f2c078160b42a339fc952}
+          - {app: Hermes, repo: vburojevic/hermes, sha: 367201139f7ae7a071ed0e7d6c45979724cea87f}
+          - {app: ScarfGo, repo: awizemann/scarf, sha: 6fca9ebea81fb3c492d2d306ddee24671889794e}
           - {app: HermesMobile, repo: goncharik/hermes-mobile, sha: 19340614a10831439bfbc410bae225b0275f583d}
-#          - {app: Vory, repo: vory-dev/vory, sha: bccf5a558593877b5c9163b601ecc56dd68fe9d9}
+          - {app: Vory, repo: vory-dev/vory, sha: bccf5a558593877b5c9163b601ecc56dd68fe9d9}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -25,6 +28,7 @@ jobs:
           persist-credentials: false
       - shell: bash
         env:
+          CERTIFICATE: ${{ inputs.certificate }}
           APP: ${{ matrix.app }}
         run: |
           set -euo pipefail
@@ -56,30 +60,8 @@ jobs:
           zip -qry "$APP.ipa" Payload
           unzip -tq "$APP.ipa"
           shasum -a 256 "$APP.ipa"
-          openssl cms -encrypt -binary -aes256 -in "$APP.ipa" -outform DER -out "$APP.ipa.cms" <(printf '%s\n' '-----BEGIN CERTIFICATE-----
-          MIIECzCCAnOgAwIBAgIUbfVvacwqe7NKTm5t/1ifMegLkFIwDQYJKoZIhvcNAQEL
-          BQAwFTETMBEGA1UEAwwKSVBBLWJ1aWxkczAeFw0yNjEyMTUwMDMyMThaFw0yNzAx
-          MTQwMDMyMThaMBUxEzARBgNVBAMMCklQQS1idWlsZHMwggGiMA0GCSqGSIb3DQEB
-          AQUAA4IBjwAwggGKAoIBgQCltO5xokepQXgLp9Ep9SVZtPx2+aHDl1oY0aWvV6eL
-          LYFn/8hP4v8DMdLiyDuIAOiAP6vCChpG/4Qz3m7iwdBd2u2TCV4qJifFcH1Caioy
-          mRVx8dXZFqi/cZxZUUla8y3KaN5yIL9VJvBO1TUsZiiJIO4KhVlKomGm5r9L9a7z
-          kA9DsP9bIvfFYHEcxgnrMvQMETh1CVzVb28kpvd4zNmE2PwPPL+DZ37kILCd/vZq
-          +X+TA05A+ZIKxc2BphwRBOy0XD+hvkmcGz7ZzXDtSeaAMGs84gLzrxfrDy2z2zwn
-          XqDrY83ueSZbhygmjIUGg6Mv6F7WizocnLe6FB6Y8LcEMwtui9R0w21xC3snfzJn
-          Tjw9lipNjpk+CaaJfGLitvjSoPplpZjK6efJFnCBuTzJhWmNL39xxbi6njLOnLhN
-          GN+RAYJ98cF3djGGXj8y7abdZi2LX4Hgog6i/GxDk4jecBFQXRLLDrjy/QFjj8In
-          AafZapLIkZEp6paIMrFLkiMCAwEAAaNTMFEwHQYDVR0OBBYEFJd9C+VWpnFRXSwg
-          QrjRm0XOheolMB8GA1UdIwQYMBaAFJd9C+VWpnFRXSwgQrjRm0XOheolMA8GA1Ud
-          EwEB/wQFMAMBAf8wDQYJKoZIhvcNAQELBQADggGBAGWwsz+BQ5g95XYf2874t44U
-          OcrJaVqDjnWu7lNw2y2yEcbnjKnMRzzjiDM2DpX235l8hc46FvNa1hEgMh2el+0v
-          vy1knPVShYlBM+yBlTwFH4NFFfTmyisO7wQoq28pOstqWsHX9POspFFpCSWRy2ky
-          LFjiJFxqtYoyCEyKKWFNcIEeKrN5BNk9NT3yB+eLG0X172o7emc1Aj2v+1iW2O0y
-          limVygOnyUququfQ9Z4FyJsL+zEJ6juyGF1fUoWbm8aSOXt5ndYax2xVG+MxE55P
-          tuPH51v/crihX0HWYXPFG3Zk0gvzDC1O30OuEsuB73+CZWyF6F85soBQPq62V07M
-          fGaKFwLy2WG7WaaPtjW0WOEi8XIxXOvLhY1ij/6N5ZxjA/TVreReiZa3my0SiRWo
-          +WZiOWKu7no9j14kpN9YbpK8LWZQK0xVCopF+6upFZIgZmTUec2tUIl9MmV0B8B4
-          zVWvGUiCDSx6XWafwozwZ0jj4OT44rw75AwKmYmsWQ==
-          -----END CERTIFICATE-----')
+          printf '%s' "$CERTIFICATE" | openssl base64 -d -A | openssl x509 -inform DER -out recipient.pem
+          openssl cms -encrypt -binary -aes256 -in "$APP.ipa" -outform DER -out "$APP.ipa.cms" recipient.pem
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: ${{ matrix.app }}-unsigned
