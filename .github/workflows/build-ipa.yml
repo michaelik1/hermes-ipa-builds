@@ -12,11 +12,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {app: Hermex, repo: uzairansaruzi/hermex, sha: 992ef49c109cb713e70f2c078160b42a339fc952}
-          - {app: Hermes, repo: vburojevic/hermes, sha: 367201139f7ae7a071ed0e7d6c45979724cea87f}
-          - {app: ScarfGo, repo: awizemann/scarf, sha: 6fca9ebea81fb3c492d2d306ddee24671889794e}
+#          - {app: Hermex, repo: uzairansaruzi/hermex, sha: 992ef49c109cb713e70f2c078160b42a339fc952}
+#          - {app: Hermes, repo: vburojevic/hermes, sha: 367201139f7ae7a071ed0e7d6c45979724cea87f}
+#          - {app: ScarfGo, repo: awizemann/scarf, sha: 6fca9ebea81fb3c492d2d306ddee24671889794e}
           - {app: HermesMobile, repo: goncharik/hermes-mobile, sha: 19340614a10831439bfbc410bae225b0275f583d}
-          - {app: Vory, repo: vory-dev/vory, sha: bccf5a558593877b5c9163b601ecc56dd68fe9d9}
+#          - {app: Vory, repo: vory-dev/vory, sha: bccf5a558593877b5c9163b601ecc56dd68fe9d9}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -40,7 +40,7 @@ jobs:
             HermesMobile)
               brew install tuist
               make setup
-              args=(-workspace HermesMobile.xcworkspace -scheme HermesMobile) ;;
+              args=(-workspace HermesMobile.xcworkspace -scheme HermesMobile -skipMacroValidation) ;;
             Vory) args=(-project Vory.xcodeproj -scheme Vory) ;;
           esac
           out="$RUNNER_TEMP/package"
